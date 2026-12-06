@@ -255,6 +255,7 @@ ctx.addCustomMessageListener(NS, e => {
   if(d.type === "volgende") volgende();
   if(d.type === "vorige") vorige();
   if(d.type === "voorvertoning") voorvertoning(d);
+  if(d.type === "thumbs") stuurThumbs(d.lijsten || []);
 });
 const opties = new cast.framework.CastReceiverOptions();
 opties.disableIdleTimeout = true;
@@ -612,6 +613,19 @@ async function voorvertoning(d){
   stuur({ type:"voorvertoning", id:d.id, ids:uit, totaal:ids.length });
 }
 
+/* Plaatjes voor de telefoon: van elke gevraagde playlist het eerste filmpje (alleen als er niets speelt) */
+let thumbsBezig = false;
+async function stuurThumbs(lijst){
+  if(thumbsBezig || !apiKlaar || !["rust","einde"].includes(fase)) return;
+  thumbsBezig = true;
+  for(const l of lijst.slice(0, 40)){
+    if(!["rust","einde"].includes(fase)) break;
+    const ids = lijstIds[l] || await haalLijst(l);
+    if(ids && ids.length) stuur({ type:"thumb", lijst:l, v:ids[0] });
+  }
+  thumbsBezig = false;
+}
+
 function einde(){
   run++; clearInterval(eindeWacht); prepGen++; meterWacht = null;
   fase = "einde"; nuTekst = "afgelopen";
@@ -620,6 +634,11 @@ function einde(){
   toon("einde"); zonOnder(); stuurNu();
   if(deuntjeAan) setTimeout(() => speelDeuntje("slot"), 400);
 }
+
+/* Beginstand: lucht van de dageraad, zon nog onder de horizon.
+   Zo is het lege YouTube-scherm (met het rode logo) nooit te zien voordat de uitzending begint. */
+toon("welkom");
+zetZon(0, 330);
 </script>
 </body>
 </html>
