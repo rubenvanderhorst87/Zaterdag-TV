@@ -10,56 +10,110 @@
   :root{--nacht:#16244F;--zon:#FFC93C;--wit:#F3F6FF}
   html,body{margin:0;height:100%;background:#000;overflow:hidden;
     font-family:"Baloo 2",ui-rounded,"Arial Rounded MT Bold",sans-serif}
-  /* Het speelvlak is hoger dan het scherm: de titelbalk en de knoppenbalk van YouTube vallen buiten beeld */
   #spelerdoos{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;background:#000}
   /* Optioneel: speelvlak hoger dan het scherm, zodat de YouTube-balken buiten beeld vallen (snijdt 4:3 iets bij) */
   body.snij #spelerdoos{top:-130px;bottom:-130px}
   /* Tweede, onzichtbare speler die afleveringen vooraf meet */
   #meterdoos{position:absolute;left:0;top:0;width:320px;height:180px;z-index:1}
   #spelerdoos iframe,#meterdoos iframe{width:100%;height:100%;border:0}
+
+  /* De lucht en de zon: een achtergrond die alleen tussen de programma's zichtbaar is */
+  #lucht{position:absolute;inset:0;z-index:3;transition:opacity .6s}
+  #zonlaag{position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .6s}
+  #zonlaag svg{width:100%;height:100%;display:block}
+  #zonlaag .boog{fill:none;stroke:#fff;stroke-width:6;stroke-dasharray:4 26;stroke-linecap:round;opacity:.45}
+  #zonlaag .spoor{fill:none;stroke:#FFE08A;stroke-width:10;stroke-linecap:round;opacity:.75}
+  #stralen{animation:draai 16s linear infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes draai{to{transform:rotate(360deg)}}
+  #zonlijf{animation:wieg 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes wieg{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+  #ogen{animation:knipper 5s infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes knipper{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  #zonMin{font-size:46px;font-weight:700;fill:#16244F}
+  #heuvel{fill:#7FB24A;opacity:.55}
+
   .scherm{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;text-align:center;transition:opacity .6s}
+    justify-content:center;text-align:center;transition:opacity .6s;box-sizing:border-box}
   .uit{opacity:0;pointer-events:none}
   .scherm:not(.uit){transition:none}   /* verschijnen meteen (dekt het eindscherm van YouTube af), verdwijnen met een fade */
 
-  #welkom{background:var(--nacht);color:var(--wit)}
-  #welkom h1{font-size:130px;line-height:1;color:var(--zon);margin:0;font-weight:800}
-  #welkom p{font-size:38px;margin:14px 0 46px;opacity:.85}
+  #welkom{color:var(--nacht);padding-top:14vh}
+  #welkom h1{font-size:min(130px,12vh);line-height:1;margin:0;font-weight:800}
+  #welkom p{font-size:min(38px,3.6vh);margin:1.4vh 0 4vh;opacity:.8}
   #gids{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;max-width:1500px;padding:0 60px}
-  .chip{display:flex;align-items:center;gap:14px;font-size:32px;font-weight:700;
-    padding:8px 28px 8px 10px;border-radius:999px;background:rgba(255,255,255,.1)}
+  .chip{display:flex;align-items:center;gap:14px;font-size:min(32px,3vh);font-weight:700;
+    padding:8px 28px 8px 10px;border-radius:999px;background:rgba(255,255,255,.6)}
   .chip i{width:44px;height:44px;border-radius:50%}
 
-  #kaart{color:var(--nacht);transition:opacity .6s, background .6s}
-  #kKlein{font-size:44px;font-weight:500}
-  #kNaam{font-size:124px;font-weight:800;line-height:.95;max-width:1600px}
-  .beeldlijst{margin-top:28px;width:480px;aspect-ratio:16/9;border-radius:22px;overflow:hidden;
-    background:rgba(22,36,79,.15);border:8px solid var(--nacht)}
-  .beeldlijst{position:relative;background:linear-gradient(100deg,rgba(255,255,255,.18) 30%,rgba(255,255,255,.45) 50%,rgba(255,255,255,.18) 70%);
+  /* Aankondiging: de thumbnail is leidend */
+  #kaart{color:var(--nacht);justify-content:flex-start;padding-top:20vh}
+  #kKlein{margin-top:2.2vh;font-size:min(40px,3.6vh);font-weight:600;padding:2px 26px;border-radius:999px;background:rgba(255,255,255,.65)}
+  #kNaam{font-size:min(100px,9vh);font-weight:800;line-height:1;max-width:90vw;margin-top:.6vh;
+    text-shadow:0 2px 0 rgba(255,255,255,.5)}
+  .beeldlijst{width:min(52vw,calc(45vh * 16 / 9));aspect-ratio:16/9;flex:none;border-radius:26px;overflow:hidden;
+    border:12px solid var(--nacht);box-sizing:content-box;position:relative;
+    background:linear-gradient(100deg,rgba(255,255,255,.35) 30%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.35) 70%);
     background-size:300% 100%;animation:glans 1.4s linear infinite}
   @keyframes glans{from{background-position:100% 0}to{background-position:-100% 0}}
   #kBeeld{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}
   #kBeeld.zicht{opacity:1}
-  .onder{display:flex;align-items:center;gap:22px;margin-top:26px}
-  #klok{width:70px}
+  .onder{display:flex;align-items:center;gap:22px;margin-top:1.8vh;padding:6px 26px 6px 10px;border-radius:999px;background:rgba(255,255,255,.55)}
+  #klok{width:min(64px,6vh)}
   #klok .ring{fill:none;stroke:var(--nacht);stroke-width:12;stroke-linecap:round;stroke-dasharray:283;
     stroke-dashoffset:283;transform:rotate(-90deg);transform-origin:50% 50%}
   #klok.loopt .ring{animation:klok linear forwards}
   @keyframes klok{to{stroke-dashoffset:0}}
-  #kDaarna{font-size:34px;opacity:.75}
+  #kDaarna{font-size:min(34px,3.2vh);opacity:.85}
 
   #pauze{background:rgba(22,36,79,.95);color:var(--wit);font-size:60px;font-weight:800}
   #pauze svg{width:150px;margin-bottom:20px}
 
-  #einde{background:var(--nacht);color:var(--wit)}
-  #einde h2{font-size:96px;margin:20px 0 0;line-height:1;font-weight:800}
-  #einde p{font-size:40px;opacity:.8}
+  #einde{color:var(--wit);text-shadow:0 3px 12px rgba(0,0,0,.25)}
+  #einde h2{font-size:min(110px,10vh);margin:0;line-height:1;font-weight:800}
+  #einde p{font-size:min(40px,3.8vh);opacity:.9}
+  #naTv{display:none;margin-top:4vh;flex-direction:column;align-items:center;gap:1.4vh}
+  #naTv.aan{display:flex}
+  #naTv .rondje{width:min(260px,24vh);height:min(260px,24vh);border-radius:50%;background:rgba(255,255,255,.92);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(255,201,60,.55)}
+  #naTv svg{width:62%;height:62%}
+  #naTvTekst{font-size:min(54px,5vh);font-weight:800}
+  #kKlein.laatste{background:#16244F !important;color:#FFC93C}
   #status{position:absolute;right:24px;bottom:16px;z-index:20;font-size:18px;color:rgba(255,255,255,.35);font-family:sans-serif}
+  @media (prefers-reduced-motion: reduce){ #stralen,#zonlijf,#ogen,.beeldlijst{animation:none} }
 </style>
 </head>
 <body>
 <div id="meterdoos"><div id="meter"></div></div>
 <div id="spelerdoos"><div id="speler"></div></div>
+
+<div id="lucht" style="opacity:0"></div>
+<div id="zonlaag" style="opacity:0">
+  <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path class="boog" d="M120 1000 C120 -180 1800 -180 1800 1000"/>
+    <path id="spoor" class="spoor" d="M120 1000 C120 -180 1800 -180 1800 1000" pathLength="1000" stroke-dasharray="0 1000"/>
+    <g id="zonpos" transform="translate(120 1000)"><g transform="scale(.8)">
+      <g id="zonlijf">
+        <g id="stralen" stroke="#FFC93C" stroke-width="16" stroke-linecap="round">
+          <line x1="0" y1="-150" x2="0" y2="-118"/><line x1="0" y1="118" x2="0" y2="150"/>
+          <line x1="-150" y1="0" x2="-118" y2="0"/><line x1="118" y1="0" x2="150" y2="0"/>
+          <line x1="-106" y1="-106" x2="-84" y2="-84"/><line x1="84" y1="84" x2="106" y2="106"/>
+          <line x1="-106" y1="106" x2="-84" y2="84"/><line x1="84" y1="-84" x2="106" y2="-106"/>
+        </g>
+        <circle r="92" fill="#FFC93C" stroke="#F0A800" stroke-width="7"/>
+        <circle cx="-50" cy="22" r="15" fill="#FF8A7A" opacity=".7"/><circle cx="50" cy="22" r="15" fill="#FF8A7A" opacity=".7"/>
+        <g id="ogen" fill="#16244F"><ellipse cx="-30" cy="-16" rx="10" ry="13"/><ellipse cx="30" cy="-16" rx="10" ry="13"/></g>
+        <path d="M-34 20 Q0 54 34 20" fill="none" stroke="#16244F" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      </g>
+      <text id="zonMin" y="160" text-anchor="middle"></text>
+    </g>
+    <g id="sterren" fill="#FFF6D5" opacity="0">
+      <circle cx="260" cy="160" r="5"/><circle cx="520" cy="90" r="4"/><circle cx="760" cy="200" r="3"/><circle cx="1180" cy="120" r="5"/>
+      <circle cx="1420" cy="210" r="3"/><circle cx="1650" cy="110" r="4"/><circle cx="380" cy="330" r="3"/><circle cx="1560" cy="360" r="4"/>
+    </g>
+    <path id="heuvel" d="M0 1080 L0 1010 Q480 950 960 1000 T1920 990 L1920 1080 Z"/>
+  </svg>
+</div>
 
 <section id="welkom" class="scherm">
   <h1 id="wTitel">KinderTV</h1>
@@ -68,9 +122,9 @@
 </section>
 
 <section id="kaart" class="scherm uit">
+  <div class="beeldlijst"><img id="kBeeld" alt=""></div>
   <div id="kKlein">Straks</div>
   <div id="kNaam"></div>
-  <div class="beeldlijst"><img id="kBeeld" alt=""></div>
   <div class="onder">
     <svg id="klok" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(22,36,79,.18)" stroke-width="12"/>
@@ -86,26 +140,16 @@
 </section>
 
 <section id="einde" class="scherm uit">
-  <svg width="200" viewBox="0 0 100 100" aria-hidden="true">
-    <g stroke="#FFC93C" stroke-width="7" stroke-linecap="round">
-      <line x1="50" y1="6" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="94"/>
-      <line x1="6" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="94" y2="50"/>
-      <line x1="19" y1="19" x2="27" y2="27"/><line x1="73" y1="73" x2="81" y2="81"/>
-      <line x1="19" y1="81" x2="27" y2="73"/><line x1="73" y1="27" x2="81" y2="19"/>
-    </g>
-    <circle cx="50" cy="50" r="24" fill="#FFC93C"/>
-    <path d="M40 54 Q50 64 60 54" stroke="#16244F" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <circle cx="42" cy="45" r="3" fill="#16244F"/><circle cx="58" cy="45" r="3" fill="#16244F"/>
-  </svg>
   <h2>Dat was KinderTV!</h2>
-  <p>Volgende keer zijn er nieuwe afleveringen.</p>
+  <p id="eindeSub">Volgende keer zijn er nieuwe afleveringen.</p>
+  <div id="naTv"><div class="rondje" id="naTvBeeld"></div><div id="naTvTekst"></div></div>
 </section>
 
 <div id="status"></div>
 
 <script>
 const NS = "urn:x-cast:nl.zaterdagtv";
-let volume = 70;
+let volume = 70, deuntjeAan = true, naTv = "", laatsteSi = -1, speeltijd = {};
 let KAART_MS = { nieuw:11000, zelfde:5000, tussen:5000 };
 let toonVanaf = 0;
 const ctx = cast.framework.CastReceiverContext.getInstance();
@@ -117,7 +161,71 @@ let slots = [], si = 0, fase = "rust", gespeeld = 0, grens = 0, huidig = null, p
 let lijsten = {}, lijstIds = {}, offset = {}, prep = {}, prepRes = {}, prepGen = 0, meterWacht = null, eersteVan = {}, eindeWacht = null;
 
 function later(fn, ms){ const r = run; return setTimeout(() => { if(r === run) fn(); }, ms); }
-function toon(id){ ["welkom","kaart","pauze","einde"].forEach(x => $(x).classList.toggle("uit", x !== id)); }
+function toon(id){
+  ["welkom","kaart","pauze","einde"].forEach(x => $(x).classList.toggle("uit", x !== id));
+  const buiten = ["welkom","kaart","einde"].includes(id);   /* nooit over een aflevering */
+  $("zonlaag").style.opacity = buiten ? 1 : 0;
+  $("lucht").style.opacity = buiten ? 1 : 0;
+}
+
+/* ---------- Het zonnetje ---------- */
+let zonT = 0, zonAnim = null, doelSec = 3600, toonMinuten = false;
+const P0 = [120, 1000], P1 = [960, -800], P2 = [1800, 1000];
+/* Luchtkleuren: dageraad, middag, schemering en nacht (boven, onder) */
+const LUCHT = { dauw:["#A9B8EE","#FFD0B8"], middag:["#5FB0F0","#D2ECFF"], schemer:["#6C5BAA","#FF9E6B"], nacht:["#0E1A3A","#22336B"] };
+const hexNaar = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+const meng = (a, b, f) => { const x = hexNaar(a), y = hexNaar(b); return "rgb(" + x.map((v,i) => Math.round(v + (y[i] - v) * f)).join(",") + ")"; };
+function zetLucht(t, nacht){
+  let boven, onder;
+  if(nacht !== undefined){ boven = meng(LUCHT.schemer[0], LUCHT.nacht[0], nacht); onder = meng(LUCHT.schemer[1], LUCHT.nacht[1], nacht); }
+  else if(t <= .5){ const f = t / .5; boven = meng(LUCHT.dauw[0], LUCHT.middag[0], f); onder = meng(LUCHT.dauw[1], LUCHT.middag[1], f); }
+  else { const f = (t - .5) / .5; boven = meng(LUCHT.middag[0], LUCHT.schemer[0], f); onder = meng(LUCHT.middag[1], LUCHT.schemer[1], f); }
+  $("lucht").style.background = "linear-gradient(180deg," + boven + " 0%," + onder + " 100%)";
+}
+let boogLengte = 0;
+function boogPunt(t){                               /* punt op de boog, eerlijk verdeeld over de lengte */
+  const pad = $("spoor");
+  if(!boogLengte) boogLengte = pad.getTotalLength();
+  const p = pad.getPointAtLength(t * boogLengte);
+  return [p.x, p.y];
+}
+function zetZon(t, extraY){
+  const [x, y] = boogPunt(Math.max(0, Math.min(1, t)));
+  $("zonpos").setAttribute("transform", "translate(" + x + " " + (y + (extraY || 0)) + ")");
+  $("spoor").setAttribute("stroke-dasharray", Math.round(Math.max(0, Math.min(1, t)) * 1000) + " 1000");
+  zetLucht(Math.max(0, Math.min(1, t)));
+}
+const zacht = x => x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2) / 2;
+function animeer(ms, stap, klaar){
+  cancelAnimationFrame(zonAnim);
+  const start = performance.now();
+  const tik = nu => {
+    const f = Math.min(1, (nu - start) / ms);
+    stap(zacht(f));
+    if(f < 1) zonAnim = requestAnimationFrame(tik); else if(klaar) klaar();
+  };
+  zonAnim = requestAnimationFrame(tik);
+}
+function zonTekst(t){
+  const over = Math.max(0, Math.round(doelSec * (1 - t) / 60));
+  $("zonMin").textContent = toonMinuten && t < 1 ? "nog " + over + " min" : "";
+}
+function zonOp(){                                   /* welkomstscherm: de zon komt op */
+  $("sterren").setAttribute("opacity", 0);
+  zonT = 0; zonTekst(0);
+  animeer(3800, f => zetZon(0, (1 - f) * 320));
+}
+function zonNaar(t){                                /* aankondiging: de zon schuift naar de gekeken tijd */
+  const van = zonT, naar = Math.max(van, Math.min(1, t));
+  zonTekst(naar);
+  animeer(Math.max(900, 2800 * (naar - van) / .25), f => zetZon(van + (naar - van) * f), () => { zonT = naar; });
+}
+function zonOnder(){                                /* eindscherm: de zon gaat onder */
+  const van = zonT; $("zonMin").textContent = "";
+  animeer(2500, f => zetZon(van + (1 - van) * f), () => {
+    zonT = 1; animeer(3500, f => { zetZon(1, f * 340); zetLucht(1, f); $("sterren").setAttribute("opacity", Math.max(0, f * 1.4 - .4)); });
+  });
+}
 function meld(t){ $("status").textContent = t; }
 function stuur(obj){ try{ ctx.sendCustomMessage(NS, undefined, obj); }catch(e){} }
 function waarschuw(t){ meld(t); stuur({ type:"melding", tekst:t }); }
@@ -144,6 +252,9 @@ ctx.addCustomMessageListener(NS, e => {
   if(d.type === "volume"){ volume = Math.max(0, Math.min(100, +d.waarde || 0)); try{ speler.setVolume(volume); }catch(x){} }
   if(d.type === "bijsnijden") document.body.classList.toggle("snij", !!d.aan);
   if(d.type === "status") stuurNu();
+  if(d.type === "volgende") volgende();
+  if(d.type === "vorige") vorige();
+  if(d.type === "voorvertoning") voorvertoning(d);
 });
 const opties = new cast.framework.CastReceiverOptions();
 opties.disableIdleTimeout = true;
@@ -247,7 +358,11 @@ function voorbereid(i){
       const v = ids[(sl.index + (offset[sl.lijst] || 0)) % ids.length];
       const m = await meet(v);
       if(gen !== prepGen || r !== run) return null;
-      if(m.ok && m.d <= sl.maxMin * 60 && m.d >= minS){ new Image().src = beeldUrl(v); return prepRes[i] = { v, d:m.d }; }
+      if(m.ok && m.d <= sl.maxMin * 60 && m.d >= minS){
+        new Image().src = beeldUrl(v);
+        stuur({ type:"thumb", lijst:sl.lijst, v });           /* de telefoon toont dit plaatje bij de serie */
+        return prepRes[i] = { v, d:m.d };
+      }
       const soort = !m.ok ? "fout" : m.d > sl.maxMin * 60 ? "lang" : "kort";
       reden[soort] = (reden[soort] || 0) + 1;
       waarschuw(sl.naam + ": aflevering overgeslagen, " + (soort === "lang" ? "te lang (" + Math.round(m.d/60) + " min, maximaal " + sl.maxMin + ")"
@@ -285,9 +400,45 @@ function begin(d){
     c.append(p.naam + (p.aantal > 1 ? " ×" + p.aantal : ""));
     $("gids").appendChild(c);
   });
-  fase = "welkom"; nuTekst = "welkom"; toon("welkom"); stuurNu();
+  doelSec = (d.doelMin || 60) * 60; toonMinuten = !!d.toonMinuten;
+  deuntjeAan = d.deuntje !== false; naTv = d.naTv || ""; speeltijd = {};
+  laatsteSi = -1; for(let k = slots.length - 1; k >= 0; k--){ if(!slots[k].tussen){ laatsteSi = k; break; } }
+  if(deuntjeAan) setTimeout(() => speelDeuntje("open"), 600);
+  fase = "welkom"; nuTekst = "welkom"; toon("welkom"); zonOp(); stuurNu();
   voorbereid(0);                      /* meten begint al tijdens het welkomstscherm */
   later(speelSlot, 8000);
+}
+
+/* Afronden van wat er nu speelt: kijktijd bijhouden en doorgeven aan de telefoon */
+function klaarMetHuidige(sec){
+  const sl = slots[si];
+  if(!sl) return;
+  sec = Math.max(0, Math.round(sec || 0));
+  if(!sl.tussen){ gespeeld += sec; speeltijd[si] = sec; }
+  if(huidig) stuur({ type:"gekeken", naam:sl.naam, v:huidig.v, sec, tussen:!!sl.tussen });
+  try{ speler.stopVideo(); }catch(x){}
+}
+/* Volgende: deze aflevering afbreken en door naar de volgende in de reeks */
+function volgende(){
+  if(["video","startend"].includes(fase)){
+    let t = 0; try{ t = speler.getCurrentTime(); }catch(x){}
+    klaarMetHuidige(t);
+    si++; speelSlot();
+  } else if(fase === "kaart"){
+    si++; speelSlot();
+  }
+}
+/* Vorige: terug naar de vorige aflevering (of deze opnieuw, als die nog maar net bezig is) */
+function vorige(){
+  if(!["video","startend","kaart"].includes(fase)) return;
+  let t = 0; try{ t = speler.getCurrentTime(); }catch(x){}
+  try{ speler.stopVideo(); }catch(x){}
+  if(fase !== "kaart" && t > 8){ return speelSlot(); }        /* opnieuw vanaf het begin */
+  let j = si - 1;
+  while(j >= 0 && !prepRes[j]) j--;
+  if(j < 0) return speelSlot();
+  if(speeltijd[j]){ gespeeld = Math.max(0, gespeeld - speeltijd[j]); delete speeltijd[j]; }
+  si = j; speelSlot();
 }
 
 async function speelSlot(){
@@ -300,7 +451,7 @@ async function speelSlot(){
   const res = await voorbereid(i);
   if(r !== run || i !== si) return;
   if(!res){ si++; return speelSlot(); }
-  if(gespeeld > 0 && gespeeld + res.d > grens) return einde();
+  if(!sl.tussen && gespeeld > 0 && gespeeld + res.d > grens) return einde();   /* tussendoortjes tellen niet mee */
   /* De video al 2,5 seconden voor het einde van de aankondiging laten laden: dan valt de laadtijd binnen de aankondiging */
   await wacht(Math.max(0, kaartStart + kaartMs - 2500 - Date.now()));
   if(r !== run || i !== si) return;
@@ -313,10 +464,19 @@ async function speelSlot(){
 
 function kaart(sl, res){
   fase = "kaart";
-  $("kaart").style.background = sl.kleur;
+  $("kKlein").style.background = sl.kleur;                       /* de kleur van de serie blijft herkenbaar */
+  document.querySelector(".beeldlijst").style.borderColor = sl.kleur;
   $("kKlein").textContent = { nieuw:"Straks", zelfde:"Nog een aflevering van", tussen:"Even tussendoor" }[sl.soort] || "";
   $("kNaam").textContent = sl.naam;
   $("kDaarna").textContent = sl.soort === "nieuw" ? (sl.daarna ? "Daarna: " + sl.daarna : "Daarna: tot de volgende keer") : "";
+  /* Laatste programma: heel duidelijk zeggen dat de tv hierna stopt */
+  const laatste = isLaatste(si);
+  $("kKlein").classList.toggle("laatste", laatste);
+  if(laatste){
+    const na = slots.slice(si + 1).filter(x => x.tussen);
+    $("kKlein").textContent = "Laatste aflevering";
+    $("kDaarna").textContent = na.length ? "Daarna nog " + na[0].naam + ", dan stopt de televisie" : "Hierna stopt de televisie";
+  }
   const img = $("kBeeld");
   img.classList.remove("zicht"); img.removeAttribute("src");
   let getoond = null;
@@ -336,7 +496,18 @@ function kaart(sl, res){
   klok.querySelector(".ring").style.animationDuration = ms + "ms";
   klok.classList.add("loopt");
   toon("kaart");
+  zonNaar(gespeeld / doelSec);
   nuTekst = sl.naam + (sl.teller ? " (" + sl.teller + ")" : ""); stuurNu();
+}
+/* Is dit het laatste gewone programma? Ook als het volgende niet meer in de tijd zou passen. */
+function isLaatste(i){
+  const sl = slots[i];
+  if(!sl || sl.tussen) return false;
+  if(i >= laatsteSi) return true;
+  const nu = prepRes[i] ? prepRes[i].d : (sl.duur || 5) * 60;
+  const volgend = slots.slice(i + 1).find(x => !x.tussen);
+  const volgendDuur = volgend ? (volgend.duur || 5) * 60 : 0;
+  return gespeeld + nu + volgendDuur > grens;
 }
 const beeldUrl = v => "https://i.ytimg.com/vi/" + v + "/hqdefault.jpg";
 
@@ -368,8 +539,7 @@ function spelerStatus(e){
     else if(e.data === S.ENDED){
       const id = huidigeId(speler);
       if(id && huidig && id !== huidig.v) return;
-      gespeeld += huidig ? huidig.d : 0;
-      try{ speler.stopVideo(); }catch(x){}
+      klaarMetHuidige(huidig ? huidig.d : 0);
       si++; speelSlot();
     }
   }
@@ -385,11 +555,70 @@ function spelerFout(e){
   speelSlot();
 }
 
+/* ---------- Opening- en slotdeuntje (eigen melodie, gemaakt met de Web Audio-klok: geen geluidsbestand nodig) ---------- */
+let audio = null;
+function speelDeuntje(soort){
+  try{
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if(audio.state === "suspended") audio.resume();
+    const nu = audio.currentTime + .05, luid = .22 * (volume / 100);
+    const noot = (freq, start, duur, sterkte) => {
+      [1, 2.01].forEach((mult, k) => {                       /* speeldoosje: grondtoon plus zachte boventoon */
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = k ? "sine" : "triangle"; o.frequency.value = freq * mult;
+        const piek = luid * (sterkte || 1) * (k ? .25 : 1);
+        g.gain.setValueAtTime(0, nu + start);
+        g.gain.linearRampToValueAtTime(piek, nu + start + .02);
+        g.gain.exponentialRampToValueAtTime(.0005, nu + start + duur);
+        o.connect(g).connect(audio.destination);
+        o.start(nu + start); o.stop(nu + start + duur + .05);
+      });
+    };
+    const N = { G4:392, A4:440, C5:523.25, D5:587.33, E5:659.25, G5:783.99, A5:880, C6:1046.5 };
+    const melodie = soort === "open"
+      ? [["G4",0,.6],["C5",.28,.6],["E5",.56,.6],["G5",.84,.7],["E5",1.2,.5],["G5",1.48,.6],["C6",1.8,1.6,.9],["E5",1.8,1.6,.5],["G5",1.8,1.6,.5]]
+      : [["C6",0,.9],["A5",.55,.9],["G5",1.1,.9],["E5",1.65,.9],["D5",2.3,1],["E5",2.9,1],["C5",3.6,2.4,.9],["G4",3.6,2.4,.4],["E5",3.6,2.4,.35]];
+    melodie.forEach(([n, s, d, st]) => noot(N[n], s, d, st));
+  }catch(e){}
+}
+
+/* ---------- Na de tv: een plaatje van wat er hierna komt (standaard uit) ---------- */
+const NA_TV = {
+  ontbijten:["Nu gaan we ontbijten", '<circle cx="50" cy="55" r="30" fill="#F3F6FF" stroke="#16244F" stroke-width="5"/><circle cx="50" cy="55" r="17" fill="#FFC93C"/><path d="M12 25 V50 M8 25 V38 Q12 44 16 38 V25" fill="none" stroke="#16244F" stroke-width="4" stroke-linecap="round"/><path d="M88 25 V85 M88 25 Q78 35 88 50" fill="#16244F" stroke="#16244F" stroke-width="4" stroke-linecap="round"/>'],
+  eten:["Nu gaan we eten", '<circle cx="50" cy="55" r="30" fill="#F3F6FF" stroke="#16244F" stroke-width="5"/><circle cx="42" cy="50" r="8" fill="#7FB24A"/><circle cx="58" cy="60" r="8" fill="#E8483B"/><path d="M12 25 V85 M8 25 V38 Q12 44 16 38 V25" fill="none" stroke="#16244F" stroke-width="4" stroke-linecap="round"/><path d="M88 25 V85 M88 25 Q78 35 88 50" fill="#16244F" stroke="#16244F" stroke-width="4" stroke-linecap="round"/>'],
+  aankleden:["Nu gaan we ons aankleden", '<path d="M30 20 L42 15 Q50 25 58 15 L70 20 L88 38 L76 50 L70 44 V86 H30 V44 L24 50 L12 38 Z" fill="#9EC5FF" stroke="#16244F" stroke-width="5" stroke-linejoin="round"/>'],
+  buiten:["Nu gaan we naar buiten", '<circle cx="74" cy="26" r="12" fill="#FFC93C"/><path d="M8 86 Q50 66 92 86 Z" fill="#7FB24A"/><rect x="32" y="50" width="8" height="28" fill="#8B5A2B"/><circle cx="36" cy="42" r="18" fill="#3B9B5A"/>'],
+  tanden:["Nu gaan we tanden poetsen", '<rect x="44" y="40" width="12" height="50" rx="6" fill="#9EC5FF" stroke="#16244F" stroke-width="4"/><rect x="40" y="12" width="20" height="30" rx="4" fill="#F3F6FF" stroke="#16244F" stroke-width="4"/><path d="M44 18 V36 M50 18 V36 M56 18 V36" stroke="#9EC5FF" stroke-width="3"/>'],
+  slapen:["Nu gaan we slapen", '<path d="M62 14 A34 34 0 1 0 86 62 A26 26 0 1 1 62 14 Z" fill="#FFC93C" stroke="#E8A800" stroke-width="3"/><text x="70" y="36" font-size="18" font-weight="800" fill="#16244F">z</text><text x="80" y="22" font-size="13" font-weight="800" fill="#16244F">z</text>'],
+  spelen:["Nu gaan we spelen", '<rect x="12" y="52" width="32" height="32" rx="4" fill="#E8483B" stroke="#16244F" stroke-width="4"/><rect x="52" y="52" width="32" height="32" rx="4" fill="#9EC5FF" stroke="#16244F" stroke-width="4"/><rect x="32" y="16" width="32" height="32" rx="4" fill="#FFC93C" stroke="#16244F" stroke-width="4"/>']
+};
+function toonNaTv(){
+  const k = NA_TV[naTv];
+  $("naTv").classList.toggle("aan", !!k);
+  $("eindeSub").style.display = k ? "none" : "";
+  if(k){
+    $("naTvBeeld").innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + k[1] + '</svg>';
+    $("naTvTekst").textContent = k[0];
+  }
+}
+
+/* ---------- Voorvertoning voor de telefoon: de komende afleveringen van een playlist ---------- */
+async function voorvertoning(d){
+  if(!apiKlaar) return;
+  if(!["rust","einde"].includes(fase) && !lijstIds[d.lijst]){ stuur({ type:"voorvertoning", id:d.id, bezig:true }); return; }
+  const ids = lijstIds[d.lijst] || await haalLijst(d.lijst);
+  const n = d.n || 6, start = d.index || 0, uit = [];
+  for(let k = 0; k < Math.min(n, ids.length); k++) uit.push(ids[(start + k) % ids.length]);
+  stuur({ type:"voorvertoning", id:d.id, ids:uit, totaal:ids.length });
+}
+
 function einde(){
   run++; clearInterval(eindeWacht); prepGen++; meterWacht = null;
   fase = "einde"; nuTekst = "afgelopen";
   try{ speler.stopVideo(); meter.stopVideo(); }catch(e){}
-  toon("einde"); stuurNu();
+  toonNaTv();
+  toon("einde"); zonOnder(); stuurNu();
+  if(deuntjeAan) setTimeout(() => speelDeuntje("slot"), 400);
 }
 </script>
 </body>

@@ -36,7 +36,43 @@ google-cast-launcher{width:40px;height:40px;display:block;--disconnected-color:#
 
 main{max-width:560px;margin:0 auto;padding:0 14px 40px}
 section{background:var(--vlak);border-radius:18px;padding:18px;margin-top:14px}
-#vandaag{margin-top:-6px;border-top:6px solid var(--zon)}
+#timer{margin-top:-6px;border-top:6px solid var(--zon);text-align:center;padding:16px 18px 18px}
+#timer .kop{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--zacht);font-size:16px;font-weight:600}
+#timer .kop svg{width:44px;height:44px;flex:none}
+#timer .kop svg .str{animation:tdraai 16s linear infinite;transform-origin:22px 22px}
+@keyframes tdraai{to{transform:rotate(360deg)}}
+.tijdrij{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 10px}
+.tijdrij button{width:46px;height:46px;border-radius:50%;border:0;background:var(--veld);font-size:24px;font-weight:800}
+#tijdGroot{font-size:64px;font-weight:800;line-height:1;min-width:150px}
+#tijdGroot small{font-size:22px;font-weight:600;color:var(--zacht);margin-left:4px}
+.snel{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.snel button{border:0;border-radius:999px;padding:6px 14px;background:var(--veld);font-weight:700;font-size:15px}
+.snel button.aan{background:var(--zon);color:#16244F}
+#klaarzetten{background:var(--zon);color:#16244F}
+#planDeel[hidden]{display:none}
+.mini{width:52px;height:30px;border-radius:6px;object-fit:cover;flex:none;background:var(--veld)}
+.rij-boven .mini{width:60px;height:34px}
+.prik{display:inline-flex;align-items:flex-end;gap:2px;height:14px;vertical-align:-1px;margin-right:4px}
+.prik i{width:4px;border-radius:2px;background:var(--lijn)}
+details.blok{background:var(--vlak);border-radius:18px;margin-top:14px;padding:0 18px}
+details.blok > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:16px 0}
+details.blok > summary::-webkit-details-marker{display:none}
+details.blok > summary h2{margin:0;flex:1}
+details.blok > summary .tel{color:var(--zacht);font-size:15px;font-weight:600}
+details.blok > summary::after{content:"";width:10px;height:10px;border-right:3px solid var(--zacht);border-bottom:3px solid var(--zacht);transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}
+details.blok[open] > summary::after{transform:rotate(-135deg);margin-top:6px}
+details.blok[open]{padding-bottom:18px}
+.vv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vv figure{margin:0;font-size:12px;color:var(--zacht);text-align:center}
+.vv img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;background:var(--veld)}
+.hist-dag{font-weight:700;margin:12px 0 6px}
+.hist-rij{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:15px}
+.hist-rij span{flex:1;min-width:0}
+.hist-rij time{color:var(--zacht);font-size:14px}
+#weekMin{font-size:15px;color:var(--zacht)}
+.bedien{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bedien .knop{margin:0}
+@media (prefers-reduced-motion: reduce){ #timer .kop svg .str{animation:none} }
 h2{margin:0 0 10px;font-size:22px;font-weight:800}
 .uitleg{color:var(--zacht);font-size:15px;margin:0 0 12px}
 
@@ -115,7 +151,8 @@ main,section{min-width:0}
 .stap button{width:36px;height:36px;border-radius:10px;border:0;background:var(--veld);font-size:20px;font-weight:700}
 .stap output{min-width:28px;text-align:center;font-weight:700}
 .rij.uit .stap,.rij.tussen .stap{visibility:hidden}
-.details{padding:10px 0 4px 26px;display:grid;gap:10px}
+.details{padding:10px 0 4px 0;display:grid;gap:10px;min-width:0}
+.details label{min-width:0}
 .details label{display:grid;gap:3px;font-size:14px;color:var(--zacht)}
 .details input,.details select,.inst input{border:1px solid var(--lijn);background:var(--veld);border-radius:10px;padding:8px 10px;width:100%}
 .details .twee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -142,8 +179,34 @@ main,section{min-width:0}
 </header>
 
 <main>
+  <section id="timer">
+    <div class="kop">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <g class="str" stroke="#FFC93C" stroke-width="3.5" stroke-linecap="round">
+          <line x1="22" y1="2" x2="22" y2="8"/><line x1="22" y1="36" x2="22" y2="42"/><line x1="2" y1="22" x2="8" y2="22"/><line x1="36" y1="22" x2="42" y2="22"/>
+          <line x1="8" y1="8" x2="12" y2="12"/><line x1="32" y1="32" x2="36" y2="36"/><line x1="8" y1="36" x2="12" y2="32"/><line x1="32" y1="12" x2="36" y2="8"/>
+        </g>
+        <circle cx="22" cy="22" r="11" fill="#FFC93C"/>
+        <circle cx="18" cy="20" r="1.6" fill="#16244F"/><circle cx="26" cy="20" r="1.6" fill="#16244F"/>
+        <path d="M17.5 24.5 Q22 28.5 26.5 24.5" fill="none" stroke="#16244F" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      Hoe lang kijken we?
+    </div>
+    <div class="tijdrij">
+      <button id="tijdMin" aria-label="5 minuten korter">−</button>
+      <div id="tijdGroot" aria-live="polite"></div>
+      <button id="tijdPlus" aria-label="5 minuten langer">+</button>
+    </div>
+    <div class="snel" id="snel">
+      <button data-min="15">15</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button><button data-min="90">90</button>
+    </div>
+    <button class="knop hoofd" id="klaarzetten">Zet de uitzending klaar</button>
+  </section>
+
   <section id="vandaag">
     <h2 id="vandaagTitel">Deze keer</h2>
+    <p class="uitleg" id="nogNiet">Kies hierboven hoe lang jullie kijken en tik op Zet de uitzending klaar. Daarna kun je alles nog aanpassen.</p>
+    <div id="planDeel" hidden>
     <div class="balkwrap"><div class="balk" id="balk"></div><div class="doel" id="doelstreep"></div></div>
     <div id="balkTekst"></div>
     <div id="eigenVolgorde" hidden>Je hebt deze uitzending zelf samengesteld. Standaardvolgorde zet alles terug.</div>
@@ -155,13 +218,16 @@ main,section{min-width:0}
       <button class="knop" id="andereWissel">Andere wisselseries</button>
       <button class="knop" id="nieuwPlan" hidden>Nieuwe uitzending plannen</button>
     </div>
+    </div>
     <button class="knop hoofd" id="start" disabled>Verbind eerst met de tv</button>
     <div id="bezig" hidden>
       <div class="nu" id="nuTekst">Nu op tv</div>
-      <div class="knoppen">
+      <div class="bedien">
+        <button class="knop" id="vorige">◀◀ Vorige</button>
+        <button class="knop" id="volgende">Volgende ▶▶</button>
         <button class="knop" id="pauze">Pauze</button>
         <button class="knop" id="verder">Verder</button>
-        <button class="knop" id="stop">Stop</button>
+        <button class="knop" id="stop" style="grid-column:1 / -1">Stop de uitzending</button>
       </div>
     </div>
     <div id="volume" hidden>
@@ -175,24 +241,36 @@ main,section{min-width:0}
     <div id="meldingen" hidden><h3>Overgeslagen in deze uitzending</h3><ul id="meldLijst"></ul></div>
   </section>
 
-  <section>
-    <h2>Programma’s</h2>
-    <p class="uitleg">Kern komt elke keer. Wissel wisselt per uitzending. Tussen is voor korte filmpjes zoals liedjes: die zet je zelf in het blok met de + bij een programma. Tik op een naam om de playlist en de duur aan te passen.</p>
+  <details class="blok" id="bieb">
+    <summary><h2>Bibliotheek</h2><span class="tel" id="biebTel"></span></summary>
+    <p class="uitleg">Kern komt elke keer. Wissel vult de rest van de kijktijd aan en wisselt per uitzending. Tussen is voor korte filmpjes zoals liedjes: die zet je zelf in het blok met de + bij een programma. Tik op een naam om de playlist en de duur aan te passen.</p>
     <div id="lijst"></div>
     <button class="knop" id="toevoegen" style="margin-top:10px">Serie toevoegen</button>
-  </section>
+  </details>
+
+  <details class="blok" id="hist">
+    <summary><h2>Kijkgeschiedenis</h2><span class="tel" id="weekTel"></span></summary>
+    <div id="weekMin"></div>
+    <div id="histLijst"></div>
+  </details>
 
   <section>
     <h2>Instellingen</h2>
     <div class="inst">
-      <div class="regel"><span>Kijktijd<small>Hoe lang het blok ongeveer duurt</small></span>
-        <div class="stap"><button data-inst="doel" data-d="-5" aria-label="Korter">−</button><output id="instDoel"></output><button data-inst="doel" data-d="5" aria-label="Langer">+</button></div></div>
-      <div class="regel"><span>Speling<small>Zoveel minuten mag het uitlopen</small></span>
+      <div class="regel"><span>Speling<small>Zoveel mag het uitlopen als afleveringen langer blijken dan geschat</small></span>
         <div class="stap"><button data-inst="speling" data-d="-1" aria-label="Minder">−</button><output id="instSpeling"></output><button data-inst="speling" data-d="1" aria-label="Meer">+</button></div></div>
-      <div class="regel"><span>Wisselplekken<small>Aantal wisselseries per uitzending</small></span>
-        <div class="stap"><button data-inst="plekken" data-d="-1" aria-label="Minder">−</button><output id="instPlekken"></output><button data-inst="plekken" data-d="1" aria-label="Meer">+</button></div></div>
       <div class="regel"><span>Aankondiging<small>Hoe lang de aankondiging van een nieuw programma duurt</small></span>
         <div class="stap"><button data-inst="kaartSec" data-d="-1" aria-label="Korter">−</button><output id="instKaart"></output><button data-inst="kaartSec" data-d="1" aria-label="Langer">+</button></div></div>
+      <label class="regel"><span>Opening- en slotdeuntje<small>Een kort, rustig melodietje bij het begin en het einde</small></span>
+        <input type="checkbox" id="instDeun" style="width:26px;height:26px;flex:none;accent-color:var(--zon)"></label>
+      <label class="regel"><span>Na de tv<small>Op het eindscherm een plaatje van wat er hierna komt</small></span>
+        <select id="instNa" style="max-width:150px;border:1px solid var(--lijn);background:var(--veld);border-radius:10px;padding:8px">
+          <option value="">Uit</option><option value="ontbijten">Ontbijten</option><option value="eten">Eten</option>
+          <option value="aankleden">Aankleden</option><option value="buiten">Naar buiten</option>
+          <option value="tanden">Tanden poetsen</option><option value="slapen">Slapen</option><option value="spelen">Spelen</option>
+        </select></label>
+      <label class="regel"><span>Minuten bij het zonnetje<small>Toont op de tv "nog 12 min" onder de zon. Voor als de kinderen ouder zijn</small></span>
+        <input type="checkbox" id="instMin" style="width:26px;height:26px;flex:none;accent-color:var(--zon)"></label>
       <label class="regel"><span>YouTube-balken wegsnijden<small>Verbergt de titel- en knoppenbalk, maar snijdt bij oude 4:3-afleveringen een randje van het beeld af</small></span>
         <input type="checkbox" id="instSnij" style="width:26px;height:26px;flex:none;accent-color:var(--zon)"></label>
       <div class="regel"><span>Maximaal prikkelniveau<small>Series daarboven komen niet in de uitzending</small></span>
@@ -246,14 +324,23 @@ const ronde = () => S.nr || 0;  /* teller van uitzendingen: wissel en eigen volg
 let open = null, nu = null;
 
 /* ---------- Het plan van de volgende uitzending ---------- */
+let volgendeWptr = 0;
 function programmas(){
   const kern = S.lib.filter(s => s.rol === "kern" && s.lijst && magMee(s));
   const wissel = S.lib.filter(s => s.rol === "wissel" && s.lijst && magMee(s));
   const w = ronde();
   const extra = S.extra.week === w ? S.extra.n : 0;
-  const n = Math.min(S.inst.plekken, wissel.length);
-  const keuze = [];
-  for(let i = 0; i < n; i++){ const s = wissel[(w*n + extra + i) % wissel.length]; if(!keuze.includes(s)) keuze.push(s); }
+  /* Kern gaat altijd mee; wissel vult de tijd die over is tot de kijktijd.
+     Past de volgende wisselserie niet, dan probeert de app de volgende in de rij. */
+  let over = S.inst.doel - kern.reduce((t,s) => t + s.aantal * s.duur, 0);
+  const keuze = [], start = wissel.length ? ((S.wptr || 0) + extra) % wissel.length : 0;
+  let eerste = -1;
+  for(let i = 0; i < wissel.length; i++){
+    const j = (start + i) % wissel.length, s = wissel[j], min = s.aantal * s.duur;
+    if(min <= over){ keuze.push(s); over -= min; if(eerste < 0) eerste = j; }
+  }
+  /* Volgende keer begint de rij bij de serie ná de eerste wisselserie van deze keer */
+  volgendeWptr = wissel.length ? ((eerste >= 0 ? eerste : start) + 1) % wissel.length : 0;
   const rang = s => S.lib.indexOf(s);
   const lijst = kern.concat(keuze)
     .sort((a,b) => a.prikkel - b.prikkel || (a.rol === "kern" ? 0 : 1) - (b.rol === "kern" ? 0 : 1) || rang(a) - rang(b));
@@ -280,7 +367,7 @@ function bouwSlots(entries){
     const volgende = entries.slice(ei + 1).map(x => serie(x.id)).find(x => x && x.rol !== "tussendoor");
     for(let e = 0; e < en.aantal; e++){
       teller[s.id] = teller[s.id] || 0;
-      slots.push({ id:s.id, naam:s.naam, kleur:s.kleur, lijst:s.lijst, maxMin:s.maxMin, minMin:s.minMin || 0, duur:s.duur,
+      slots.push({ id:s.id, naam:s.naam, kleur:s.kleur, lijst:s.lijst, maxMin:s.maxMin, minMin:s.minMin || 0, duur:s.duur, tussen:s.rol === "tussendoor",
         index:(S.ptr[s.id] || 0) + teller[s.id],
         soort: e > 0 ? "zelfde" : s.rol === "tussendoor" ? "tussen" : "nieuw",
         teller: en.aantal > 1 ? (e+1) + "/" + en.aantal : "", daarna: volgende ? volgende.naam : "" });
@@ -298,24 +385,34 @@ function teken(){
   const rijen = vast ? S.vandaag.rijen : entries.map(e => { const x = serie(e.id); return { id:x.id, naam:x.naam, kleur:x.kleur, aantal:e.aantal, duur:x.duur, rol:x.rol }; });
   const slots = vast ? S.vandaag.slots : bouwSlots(entries);
   const doel = S.inst.doel, grens = doel + S.inst.speling;
-  const totaal = slots.reduce((t,p) => t + p.duur, 0);
-  const schaal = Math.max(totaal, grens) * 1.08;
-
-  $("balk").innerHTML = slots.map(p => `<span style="flex-grow:${p.duur};background:${p.kleur}"></span>`).join("") + `<span style="flex-grow:${Math.max(schaal - totaal, 0)};background:transparent;border:0"></span>`;
-  $("doelstreep").style.left = (doel / schaal * 100) + "%";
+  const isTus = p => p.tussen || (serie(p.id) && serie(p.id).rol === "tussendoor");
+  const totaal = slots.filter(p => !isTus(p)).reduce((t,p) => t + p.duur, 0);
+  const extraMin = slots.filter(isTus).reduce((t,p) => t + p.duur, 0);
+  const tusTekst = extraMin ? ` Plus ±${extraMin} min tussendoortjes.` : "";
+  /* De streep staat waar de programma's samen de kijktijd bereiken; tussendoortjes schuiven hem op */
+  let regulier = 0, tijd = 0, streep = null;
+  slots.forEach(p => {
+    if(!isTus(p) && streep === null && regulier + p.duur >= doel) streep = tijd + (doel - regulier);
+    tijd += p.duur; if(!isTus(p)) regulier += p.duur;
+  });
+  if(streep === null) streep = tijd + (doel - regulier);
+  const schaal = Math.max(tijd, streep + S.inst.speling) * 1.08;
+  $("balk").innerHTML = slots.map(p => `<span style="flex-grow:${p.duur};background:${p.kleur}${isTus(p) ? ";opacity:.55" : ""}"></span>`).join("")
+    + `<span style="flex-grow:${Math.max(schaal - tijd, 0)};background:transparent;border:0"></span>`;
+  $("doelstreep").style.left = (streep / schaal * 100) + "%";
 
   const bt = $("balkTekst");
-  bt.classList.toggle("vol", totaal > grens);
-  if(totaal > grens) bt.innerHTML = `<b>Ongeveer ${totaal} min</b> bij een kijktijd van ${doel} min. Het blok stopt op tijd, de laatste aflevering(en) vallen weg.`;
-  else if(totaal < doel - 3) bt.innerHTML = `<b>Ongeveer ${totaal} min</b> van ${doel} min. Er is nog ruimte voor zo’n ${doel - totaal} minuten.`;
-  else bt.innerHTML = `<b>Ongeveer ${totaal} min</b> van ${doel} min. Het blok zit vol.`;
+  bt.classList.toggle("vol", totaal > doel);
+  if(totaal > doel) bt.innerHTML = `<b>Programma's ±${totaal} min</b>, kijktijd ${doel} min. Wat niet past, valt aan het eind weg.${tusTekst}`;
+  else if(totaal < doel - 3) bt.innerHTML = `<b>Programma's ±${totaal} van ${doel} min.</b> Er is nog ruimte voor zo’n ${doel - totaal} minuten.${tusTekst}`;
+  else bt.innerHTML = `<b>Programma's ±${totaal} van ${doel} min.</b> Het blok zit vol.${tusTekst}`;
 
   const kiesbaar = S.lib.filter(x => x.lijst && x.rol === "tussendoor" && magMee(x));
   const picker = na => `<div class="picker"><p>${na < 0 ? "Aan het begin zetten:" : "Invoegen na " + esc(rijen[na].naam) + ":"}</p>
     <div class="chips">${kiesbaar.length ? "" : "<p>Nog geen tussendoortjes. Zet bij Programma’s een serie op Tussen.</p>"}${kiesbaar.map(x => `<button data-kies="${x.id}"><span class="stip" style="background:${x.kleur}"></span>${esc(x.naam)}</button>`).join("")}</div>
     <button class="annuleer" data-annuleer="1">Annuleren</button></div>`;
   $("gids").innerHTML = (invoegNa === -1 && !vast ? `<li>${picker(-1)}</li>` : "") + (rijen.map((p, i) => `<li class="${p.rol === "tussendoor" ? "isTussen" : ""}">
-    <div class="regel1"><span class="stip" style="background:${p.kleur}"></span>
+    <div class="regel1">${beeldje(serie(p.id) || p)}
       <span class="nm">${esc(p.naam)}${p.aantal > 1 ? " ×" + p.aantal : ""}</span>
       <span class="tijd">±${p.aantal * p.duur} min</span></div>
     ${vast ? "" : `<div class="acties">
@@ -333,17 +430,35 @@ function teken(){
   $("nieuwPlan").hidden = !gestartVandaag();
 
   tekenBediening();
+  tekenTimer();
+  tekenGeschiedenis();
+  $("biebTel").textContent = S.lib.length + " series";
   tekenMeldingen();
   tekenLijst();
-  $("instDoel").textContent = S.inst.doel + " min";
   $("instSpeling").textContent = S.inst.speling + " min";
-  $("instPlekken").textContent = S.inst.plekken;
   $("instMax").textContent = PRIKKEL[maxP()];
   $("instSnij").checked = !!S.inst.bijsnijden;
+  $("instDeun").checked = S.inst.deuntje !== false;
+  $("instNa").value = S.inst.naTv || "";
+  $("instMin").checked = !!S.inst.toonMinuten;
   $("instKaart").textContent = (S.inst.kaartSec || 11) + " sec";
   $("instApp").value = S.inst.appId;
 }
 
+const klaarGezet = () => gestartVandaag() || !!(S.klaar && S.klaar.ronde === ronde());
+function tekenTimer(){
+  const d = S.inst.doel;
+  $("tijdGroot").innerHTML = d + "<small>min</small>";
+  document.querySelectorAll("#snel button").forEach(b => b.classList.toggle("aan", +b.dataset.min === d));
+  $("klaarzetten").textContent = klaarGezet() && !gestartVandaag() ? "Opnieuw klaarzetten" : "Zet de uitzending klaar";
+  $("planDeel").hidden = !klaarGezet();
+  $("nogNiet").hidden = klaarGezet();
+}
+function zetDoel(m){
+  S.inst.doel = Math.max(5, Math.min(180, m));
+  if(!gestartVandaag()) S.week = null;     /* nieuwe tijd = nieuwe vulling met wisselseries */
+  bewaar(); teken();
+}
 function tekenBediening(){
   const sessie = huidigeSessie();
   let staat = null; try{ staat = cast.framework.CastContext.getInstance().getCastState(); }catch(e){}
@@ -352,7 +467,7 @@ function tekenBediening(){
     : "Niet verbonden met de tv";
   const loopt = sessie && nu && !["rust","einde"].includes(nu.fase);
   $("bezig").hidden = !loopt;
-  $("start").hidden = loopt;
+  $("start").hidden = loopt || !klaarGezet();
   $("start").disabled = !sessie;
   $("start").textContent = !sessie ? "Verbind eerst met de tv" : gestartVandaag() ? "Deze uitzending opnieuw afspelen" : "Start de uitzending";
   if(loopt) $("nuTekst").textContent = "Nu op tv: " + nu.tekst;
@@ -373,6 +488,40 @@ function tekenMeldingen(){
   $("meldLijst").innerHTML = m.map(x => `<li><time>${x.tijd}</time>${esc(x.tekst)}</li>`).join("");
 }
 
+/* Prikkelniveau als oplopende staafjes, van groen (rustig) naar rood (druk) */
+const PRIK_KLEUR = ["#3BB59A","#7FC97F","#C9D45C","#FFC93C","#FF9A4D","#E8483B"];
+function prikkelIcoon(n){
+  return `<span class="prik" title="${PRIKKEL[n]}" aria-label="Prikkelniveau: ${PRIKKEL[n]}">` +
+    PRIKKEL.map((_, j) => `<i style="height:${4 + j * 2}px;${j <= n ? "background:" + PRIK_KLEUR[n] : ""}"></i>`).join("") + `</span>`;
+}
+/* Klein plaatje van de serie (zodra de tv er een heeft doorgegeven), anders het gekleurde bolletje */
+function beeldje(x){
+  const v = x && S.thumbs && S.thumbs[x.lijst];
+  return v ? `<img class="mini" onerror="this.style.opacity=0" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="" style="outline:3px solid ${x.kleur};outline-offset:-3px">`
+           : `<span class="stip" style="background:${x ? x.kleur : "#ccc"}"></span>`;
+}
+let vvData = {};
+function vraagVoorvertoning(x){
+  if(!huidigeSessie()){ vvData[x.id] = { fout:"Verbind eerst met de tv: die haalt de afleveringen op." }; return teken(); }
+  vvData[x.id] = { laden:true }; teken();
+  stuur({ type:"voorvertoning", id:x.id, lijst:x.lijst, index:S.ptr[x.id] || 0, n:6 });
+}
+function tekenGeschiedenis(){
+  const h = S.hist || [];
+  const nu = new Date(), maandag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - ((nu.getDay() + 6) % 7));
+  const week = h.filter(x => x.t >= maandag.getTime()).reduce((t,x) => t + x.sec, 0);
+  $("weekTel").textContent = "deze week " + Math.round(week / 60) + " min";
+  $("weekMin").textContent = h.length ? "Deze week (sinds maandag) is er " + Math.round(week / 60) + " minuten gekeken." : "Nog niets gekeken. Na een uitzending zie je hier wat er echt op tv was.";
+  const dagen = {};
+  h.slice().reverse().slice(0, 80).forEach(x => {
+    const d = new Date(x.t).toLocaleDateString("nl-NL", { weekday:"long", day:"numeric", month:"long" });
+    (dagen[d] = dagen[d] || []).push(x);
+  });
+  $("histLijst").innerHTML = Object.keys(dagen).map(d => `<div class="hist-dag">${d}</div>` + dagen[d].map(x =>
+    `<div class="hist-rij"><img class="mini" onerror="this.style.opacity=0" src="https://i.ytimg.com/vi/${esc(x.v)}/mqdefault.jpg" alt="">
+      <span>${esc(x.naam)}${x.tussen ? " (tussendoor)" : ""}</span><time>${Math.max(1, Math.round(x.sec / 60))} min</time></div>`).join("")).join("");
+}
+
 function tekenLijst(){
   const volgorde = [...S.lib].sort((a,b) => a.prikkel - b.prikkel || S.lib.indexOf(a) - S.lib.indexOf(b));
   $("lijst").innerHTML = volgorde.map(s => {
@@ -380,10 +529,10 @@ function tekenLijst(){
     const geenLink = !s.lijst;
     return `<div class="rij ${s.rol === "uit" ? "uit" : s.rol === "tussendoor" ? "tussen" : ""}">
       <div class="rij-boven">
-        <span class="stip" style="background:${s.kleur}"></span>
+        ${beeldje(s)}
         <button class="naam" data-open="${i}" aria-expanded="${open === s.id}">
           <strong>${esc(s.naam)}</strong>
-          <small>${PRIKKEL[s.prikkel]} · ±${s.duur} min${geenLink ? " · playlist ontbreekt" : ""}${magMee(s) ? "" : " · boven het maximum"}</small>
+          <small>${prikkelIcoon(s.prikkel)}±${s.duur} min${geenLink ? " · playlist ontbreekt" : ""}${magMee(s) ? "" : " · boven het maximum"}</small>
         </button>
       </div>
       <div class="rij-onder">
@@ -403,6 +552,12 @@ function tekenLijst(){
           <label>Maximaal (min)<input type="number" min="1" data-veld="maxMin" data-i="${i}" value="${s.maxMin}"></label>
           <label>Volgende afl.<input type="number" min="1" data-veld="ptr" data-i="${i}" value="${(S.ptr[s.id] || 0) + 1}"></label>
         </div>
+        <div>
+          <button class="knop" data-vv="${i}" ${s.lijst ? "" : "disabled"}>Voorvertoning: komende afleveringen</button>
+          ${vvData[s.id] ? (vvData[s.id].laden ? `<p class="uitleg">Even ophalen via de tv…</p>`
+            : vvData[s.id].fout ? `<p class="uitleg">${esc(vvData[s.id].fout)}</p>`
+            : `<div class="vv" style="margin-top:8px">${vvData[s.id].ids.map((v,k) => `<figure><img src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" alt=""><figcaption>afl. ${(S.ptr[s.id] || 0) + k + 1}</figcaption></figure>`).join("")}</div>`) : ""}
+        </div>
         <button class="weg" data-weg="${i}">Serie verwijderen</button>
       </div>` : ""}
     </div>`;
@@ -415,6 +570,7 @@ $("lijst").addEventListener("click", e => {
   if(b.dataset.open !== undefined){ const s = S.lib[+b.dataset.open]; open = open === s.id ? null : s.id; teken(); return; }
   if(b.dataset.rol){ S.lib[+b.dataset.i].rol = b.dataset.rol; }
   if(b.dataset.afl){ const s = S.lib[+b.dataset.i]; s.aantal = Math.min(4, Math.max(1, s.aantal + +b.dataset.afl)); }
+  if(b.dataset.vv !== undefined){ vraagVoorvertoning(S.lib[+b.dataset.vv]); return; }
   if(b.dataset.weg !== undefined){ if(!confirm("Deze serie verwijderen?")) return; S.lib.splice(+b.dataset.weg, 1); open = null; }
   bewaar(); teken();
 });
@@ -439,6 +595,20 @@ document.querySelector(".inst").addEventListener("click", e => {
   S.inst[k] = Math.min(max, Math.max(min, S.inst[k] + +b.dataset.d));
   bewaar(); teken();
 });
+$("instMin").onchange = e => { S.inst.toonMinuten = e.target.checked; bewaar(); };
+$("tijdMin").onclick = () => zetDoel(S.inst.doel - 5);
+$("tijdPlus").onclick = () => zetDoel(S.inst.doel + 5);
+$("snel").addEventListener("click", e => { const b = e.target.closest("button"); if(b) zetDoel(+b.dataset.min); });
+$("klaarzetten").onclick = () => {
+  if(gestartVandaag()) S.vandaag = null;   /* na een uitzending: meteen een nieuwe plannen */
+  S.week = null; S.klaar = { ronde:ronde() };
+  bewaar(); teken();
+  $("vandaag").scrollIntoView({ behavior:"smooth", block:"start" });
+};
+$("instDeun").onchange = e => { S.inst.deuntje = e.target.checked; bewaar(); };
+$("instNa").onchange = e => { S.inst.naTv = e.target.value; bewaar(); };
+$("volgende").onclick = () => stuur({ type:"volgende" });
+$("vorige").onclick = () => stuur({ type:"vorige" });
 $("instSnij").onchange = e => { S.inst.bijsnijden = e.target.checked; bewaar(); stuur({ type:"bijsnijden", aan:S.inst.bijsnijden }); };
 $("instApp").onchange = e => { S.inst.appId = e.target.value.trim(); bewaar(); location.reload(); };
 /* ---------- Back-up ---------- */
@@ -500,7 +670,7 @@ $("hussel").onclick = () => {
   zetEntries(en);
 };
 $("rustig").onclick = () => { S.week = null; S.orde = null; invoegNa = null; bewaar(); teken(); };
-$("nieuwPlan").onclick = () => { S.vandaag = null; bewaar(); teken(); };
+$("nieuwPlan").onclick = () => { S.vandaag = null; S.klaar = null; bewaar(); teken(); window.scrollTo({ top:0, behavior:"smooth" }); };
 
 /* ---------- Casten ---------- */
 function huidigeSessie(){
@@ -522,6 +692,15 @@ function initCast(ok){
         try{ const d = JSON.parse(bericht);
           if(d.type === "nu"){ nu = d; tekenBediening(); }
           if(d.type === "melding"){ voegMeldingToe(d.tekst); }
+          if(d.type === "thumb"){ S.thumbs = S.thumbs || {}; if(S.thumbs[d.lijst] !== d.v){ S.thumbs[d.lijst] = d.v; bewaar(); } }
+          if(d.type === "gekeken" && d.sec > 0){
+            S.hist = (S.hist || []).concat({ t:Date.now(), naam:d.naam, v:d.v, sec:d.sec, tussen:!!d.tussen }).slice(-400);
+            bewaar(); tekenGeschiedenis();
+          }
+          if(d.type === "voorvertoning"){
+            vvData[d.id] = d.bezig ? { fout:"Tijdens een uitzending kan dit niet. Probeer het na afloop." } : { ids:d.ids || [] };
+            teken();
+          }
         }catch(x){}
       });
       stuur({ type:"status" });
@@ -543,13 +722,15 @@ $("start").onclick = () => {
     const rijen = entries.map(e => { const x = serie(e.id); return { id:x.id, naam:x.naam, kleur:x.kleur, aantal:e.aantal, duur:x.duur, rol:x.rol }; });
     slots.forEach(x => { S.ptr[x.id] = Math.max(S.ptr[x.id] || 0, x.index + 1); });
     S.vandaag = { datum:vandaagStr(), tijd:Date.now(), rijen, slots };
+    if(!(S.week && S.week.week === ronde())){ programmas(); S.wptr = volgendeWptr; }
+    else S.wptr = ((S.wptr || 0) + 1);
     S.nr = ronde() + 1;
     bewaar();
   }
   const v = S.vandaag;
-  stuur({ type:"start", doelMin:S.inst.doel, spelingMin:S.inst.speling, kaartSec:S.inst.kaartSec || 11, vol:S.inst.vol === undefined ? 70 : S.inst.vol, bijsnijden:!!S.inst.bijsnijden,
+  stuur({ type:"start", doelMin:S.inst.doel, spelingMin:S.inst.speling, kaartSec:S.inst.kaartSec || 11, deuntje:S.inst.deuntje !== false, naTv:S.inst.naTv || "", vol:S.inst.vol === undefined ? 70 : S.inst.vol, bijsnijden:!!S.inst.bijsnijden, toonMinuten:!!S.inst.toonMinuten,
     gids: v.rijen.filter(p => p.rol !== "tussendoor").map(p => ({ naam:p.naam, kleur:p.kleur, aantal:p.aantal })),
-    slots: v.slots.map(x => ({ naam:x.naam, kleur:x.kleur, lijst:x.lijst, index:x.index, maxMin:x.maxMin, minMin:x.minMin || 0, soort:x.soort, teller:x.teller, daarna:x.daarna })) });
+    slots: v.slots.map(x => ({ naam:x.naam, kleur:x.kleur, lijst:x.lijst, index:x.index, maxMin:x.maxMin, minMin:x.minMin || 0, duur:x.duur, tussen:!!x.tussen, soort:x.soort, teller:x.teller, daarna:x.daarna })) });
   S.meldingen = { lijst:[] }; bewaar();
   nu = { fase:"welkom", tekst:"welkom" };
   teken();
