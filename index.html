@@ -118,7 +118,8 @@ main,section{min-width:0}
 .details{padding:10px 0 4px 26px;display:grid;gap:10px}
 .details label{display:grid;gap:3px;font-size:14px;color:var(--zacht)}
 .details input,.details select,.inst input{border:1px solid var(--lijn);background:var(--veld);border-radius:10px;padding:8px 10px;width:100%}
-.details .twee{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.details .twee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:420px){ .details .twee{grid-template-columns:1fr 1fr} }
 .weg{color:var(--tomaat);background:none;border:0;justify-self:start;padding:0;font-weight:600}
 
 .inst{display:grid;gap:12px}
@@ -192,9 +193,17 @@ main,section{min-width:0}
         <div class="stap"><button data-inst="plekken" data-d="-1" aria-label="Minder">−</button><output id="instPlekken"></output><button data-inst="plekken" data-d="1" aria-label="Meer">+</button></div></div>
       <div class="regel"><span>Aankondiging<small>Hoe lang de aankondiging van een nieuw programma duurt</small></span>
         <div class="stap"><button data-inst="kaartSec" data-d="-1" aria-label="Korter">−</button><output id="instKaart"></output><button data-inst="kaartSec" data-d="1" aria-label="Langer">+</button></div></div>
+      <label class="regel"><span>YouTube-balken wegsnijden<small>Verbergt de titel- en knoppenbalk, maar snijdt bij oude 4:3-afleveringen een randje van het beeld af</small></span>
+        <input type="checkbox" id="instSnij" style="width:26px;height:26px;flex:none;accent-color:var(--zon)"></label>
       <div class="regel"><span>Maximaal prikkelniveau<small>Series daarboven komen niet in de uitzending</small></span>
         <div class="stap"><button data-inst="maxPrikkel" data-d="-1" aria-label="Lager">−</button><output id="instMax" style="text-align:center;white-space:nowrap"></output><button data-inst="maxPrikkel" data-d="1" aria-label="Hoger">+</button></div></div>
       <label class="regel"><span>Cast-app-ID</span><input id="instApp" style="max-width:140px"></label>
+      <div class="regel"><span>Back-up<small>Bewaar al je series en instellingen in een bestand, of zet ze terug op een andere telefoon</small></span></div>
+      <div class="knoppen">
+        <button class="knop" id="backupMaak">Back-up maken</button>
+        <button class="knop" id="backupTerug">Back-up terugzetten</button>
+        <input type="file" id="backupBestand" accept=".json,application/json" hidden>
+      </div>
       <button class="knop" id="resetAfl">Alle series opnieuw bij aflevering 1 laten beginnen</button>
     </div>
   </section>
@@ -252,7 +261,7 @@ function programmas(){
     const pos = id => { const i = S.orde.ids.indexOf(id); return i < 0 ? 999 : i; };
     lijst.sort((a,b) => pos(a.id) - pos(b.id));
   }
-  return lijst.map(s => ({ id:s.id, naam:s.naam, kleur:s.kleur, lijst:s.lijst, aantal:s.aantal, maxMin:s.maxMin, duur:s.duur, rol:s.rol }));
+  return lijst.map(s => ({ id:s.id, naam:s.naam, kleur:s.kleur, lijst:s.lijst, aantal:s.aantal, maxMin:s.maxMin, minMin:s.minMin || 0, duur:s.duur, rol:s.rol }));
 }
 const serie = id => S.lib.find(x => x.id === id);
 const maxP = () => S.inst.maxPrikkel === undefined ? PRIKKEL.length - 1 : S.inst.maxPrikkel;
@@ -271,7 +280,7 @@ function bouwSlots(entries){
     const volgende = entries.slice(ei + 1).map(x => serie(x.id)).find(x => x && x.rol !== "tussendoor");
     for(let e = 0; e < en.aantal; e++){
       teller[s.id] = teller[s.id] || 0;
-      slots.push({ id:s.id, naam:s.naam, kleur:s.kleur, lijst:s.lijst, maxMin:s.maxMin, duur:s.duur,
+      slots.push({ id:s.id, naam:s.naam, kleur:s.kleur, lijst:s.lijst, maxMin:s.maxMin, minMin:s.minMin || 0, duur:s.duur,
         index:(S.ptr[s.id] || 0) + teller[s.id],
         soort: e > 0 ? "zelfde" : s.rol === "tussendoor" ? "tussen" : "nieuw",
         teller: en.aantal > 1 ? (e+1) + "/" + en.aantal : "", daarna: volgende ? volgende.naam : "" });
@@ -330,6 +339,7 @@ function teken(){
   $("instSpeling").textContent = S.inst.speling + " min";
   $("instPlekken").textContent = S.inst.plekken;
   $("instMax").textContent = PRIKKEL[maxP()];
+  $("instSnij").checked = !!S.inst.bijsnijden;
   $("instKaart").textContent = (S.inst.kaartSec || 11) + " sec";
   $("instApp").value = S.inst.appId;
 }
@@ -389,6 +399,7 @@ function tekenLijst(){
         <label>Prikkelniveau<select data-veld="prikkel" data-i="${i}">${PRIKKEL.map((p,j) => `<option value="${j}" ${j === s.prikkel ? "selected" : ""}>${p}</option>`).join("")}</select></label>
         <div class="twee">
           <label>Duur (min)<input type="number" min="1" data-veld="duur" data-i="${i}" value="${s.duur}"></label>
+          <label>Minimaal (min)<input type="number" min="0" data-veld="minMin" data-i="${i}" value="${s.minMin || 0}"></label>
           <label>Maximaal (min)<input type="number" min="1" data-veld="maxMin" data-i="${i}" value="${s.maxMin}"></label>
           <label>Volgende afl.<input type="number" min="1" data-veld="ptr" data-i="${i}" value="${(S.ptr[s.id] || 0) + 1}"></label>
         </div>
@@ -412,7 +423,7 @@ $("lijst").addEventListener("change", e => {
   const s = S.lib[+i], v = el.value.trim();
   if(el.dataset.veld === "lijst"){ const m = v.match(/[?&]list=([A-Za-z0-9_-]+)/); s.lijst = m ? m[1] : v; }
   else if(el.dataset.veld === "ptr"){ S.ptr[s.id] = Math.max(0, (parseInt(v) || 1) - 1); }
-  else if(["duur","maxMin","prikkel"].includes(el.dataset.veld)){ s[el.dataset.veld] = Math.max(0, parseInt(v) || 0); }
+  else if(["duur","maxMin","minMin","prikkel"].includes(el.dataset.veld)){ s[el.dataset.veld] = Math.max(0, parseInt(v) || 0); }
   else s[el.dataset.veld] = v || s[el.dataset.veld];
   bewaar(); teken();
 });
@@ -428,7 +439,44 @@ document.querySelector(".inst").addEventListener("click", e => {
   S.inst[k] = Math.min(max, Math.max(min, S.inst[k] + +b.dataset.d));
   bewaar(); teken();
 });
+$("instSnij").onchange = e => { S.inst.bijsnijden = e.target.checked; bewaar(); stuur({ type:"bijsnijden", aan:S.inst.bijsnijden }); };
 $("instApp").onchange = e => { S.inst.appId = e.target.value.trim(); bewaar(); location.reload(); };
+/* ---------- Back-up ---------- */
+$("backupMaak").onclick = async () => {
+  const d = new Date(), stempel = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  const naam = "kindertv-backup-" + stempel + ".json";
+  const inhoud = JSON.stringify({ kindertv:1, gemaakt:d.toISOString(), data:S }, null, 1);
+  const bestand = new File([inhoud], naam, { type:"application/json" });
+  try{
+    if(navigator.canShare && navigator.canShare({ files:[bestand] })){
+      await navigator.share({ files:[bestand], title:"KinderTV back-up" });   /* mailen, Drive, WhatsApp… */
+      $("melding").textContent = "Back-up gedeeld.";
+      return;
+    }
+  }catch(e){ if(e && e.name === "AbortError") return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(bestand); a.download = naam;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $("melding").textContent = "Back-up gedownload: " + naam;
+};
+$("backupTerug").onclick = () => $("backupBestand").click();
+$("backupBestand").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if(!f) return;
+  try{
+    const b = JSON.parse(await f.text());
+    const data = b && b.kindertv ? b.data : b;
+    if(!data || !Array.isArray(data.lib) || !data.inst) throw new Error("geen KinderTV-bestand");
+    const wanneer = b.gemaakt ? " van " + new Date(b.gemaakt).toLocaleDateString("nl-NL") : "";
+    if(!confirm("Back-up" + wanneer + " terugzetten? Je huidige series en instellingen op deze telefoon worden vervangen.")) return;
+    S = data; bewaar();
+    location.reload();
+  }catch(err){
+    alert("Dit bestand kon niet worden teruggezet. Kies een KinderTV-back-up (.json).");
+  }
+};
+
 $("resetAfl").onclick = () => { if(confirm("Alle series weer bij aflevering 1 laten beginnen?")){ S.ptr = {}; S.vandaag = null; bewaar(); teken(); } };
 $("andereWissel").onclick = () => {
   const w = ronde(); S.extra = { week:w, n:(S.extra.week === w ? S.extra.n : 0) + 1 }; S.week = null; bewaar(); teken();
@@ -477,7 +525,7 @@ function initCast(ok){
         }catch(x){}
       });
       stuur({ type:"status" });
-      try{ s.addEventListener(cast.framework.SessionEventType.VOLUME_CHANGED, toonVolume); }catch(x){}
+      stuur({ type:"volume", waarde:S.inst.vol === undefined ? 70 : S.inst.vol });
       $("melding").textContent = "";
     }
     if(e.sessionState === "SESSION_ENDED") nu = null;
@@ -499,26 +547,26 @@ $("start").onclick = () => {
     bewaar();
   }
   const v = S.vandaag;
-  stuur({ type:"start", doelMin:S.inst.doel, spelingMin:S.inst.speling, kaartSec:S.inst.kaartSec || 11,
+  stuur({ type:"start", doelMin:S.inst.doel, spelingMin:S.inst.speling, kaartSec:S.inst.kaartSec || 11, vol:S.inst.vol === undefined ? 70 : S.inst.vol, bijsnijden:!!S.inst.bijsnijden,
     gids: v.rijen.filter(p => p.rol !== "tussendoor").map(p => ({ naam:p.naam, kleur:p.kleur, aantal:p.aantal })),
-    slots: v.slots.map(x => ({ naam:x.naam, kleur:x.kleur, lijst:x.lijst, index:x.index, maxMin:x.maxMin, soort:x.soort, teller:x.teller, daarna:x.daarna })) });
+    slots: v.slots.map(x => ({ naam:x.naam, kleur:x.kleur, lijst:x.lijst, index:x.index, maxMin:x.maxMin, minMin:x.minMin || 0, soort:x.soort, teller:x.teller, daarna:x.daarna })) });
   S.meldingen = { lijst:[] }; bewaar();
   nu = { fase:"welkom", tekst:"welkom" };
   teken();
 };
 /* ---------- Volume van de Chromecast ---------- */
 function toonVolume(){
-  const s = huidigeSessie(); if(!s) return;
-  let v = 0.5; try{ v = s.getVolume(); }catch(e){}
-  if(typeof v !== "number") v = 0.5;
-  if(document.activeElement !== $("volSchuif")) $("volSchuif").value = Math.round(v * 100);
-  $("volTekst").textContent = Math.round(v * 100) + "%";
+  const v = S.inst.vol === undefined ? 70 : S.inst.vol;
+  if(document.activeElement !== $("volSchuif")) $("volSchuif").value = v;
+  $("volTekst").textContent = v + "%";
 }
+/* Het volume wordt in de YouTube-speler op de tv geregeld, niet op het apparaat:
+   zo werkt het op elke Chromecast en Google TV, ook als die zelf geen volume via casten toestaat */
 function zetVolume(pct){
-  const s = huidigeSessie(); if(!s) return;
-  pct = Math.max(0, Math.min(100, pct));
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  S.inst.vol = pct; bewaar();
   $("volSchuif").value = pct; $("volTekst").textContent = pct + "%";
-  try{ s.setVolume(pct / 100); }catch(e){ $("melding").textContent = "Volume aanpassen lukte niet."; }
+  stuur({ type:"volume", waarde:pct });
 }
 $("volSchuif").addEventListener("input", e => { $("volTekst").textContent = e.target.value + "%"; });
 $("volSchuif").addEventListener("change", e => zetVolume(+e.target.value));

@@ -11,7 +11,9 @@
   html,body{margin:0;height:100%;background:#000;overflow:hidden;
     font-family:"Baloo 2",ui-rounded,"Arial Rounded MT Bold",sans-serif}
   /* Het speelvlak is hoger dan het scherm: de titelbalk en de knoppenbalk van YouTube vallen buiten beeld */
-  #spelerdoos{position:absolute;left:0;right:0;top:-130px;bottom:-130px;z-index:2;background:#000}
+  #spelerdoos{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;background:#000}
+  /* Optioneel: speelvlak hoger dan het scherm, zodat de YouTube-balken buiten beeld vallen (snijdt 4:3 iets bij) */
+  body.snij #spelerdoos{top:-130px;bottom:-130px}
   /* Tweede, onzichtbare speler die afleveringen vooraf meet */
   #meterdoos{position:absolute;left:0;top:0;width:320px;height:180px;z-index:1}
   #spelerdoos iframe,#meterdoos iframe{width:100%;height:100%;border:0}
@@ -103,6 +105,7 @@
 
 <script>
 const NS = "urn:x-cast:nl.zaterdagtv";
+let volume = 70;
 let KAART_MS = { nieuw:11000, zelfde:5000, tussen:5000 };
 let toonVanaf = 0;
 const ctx = cast.framework.CastReceiverContext.getInstance();
@@ -138,6 +141,8 @@ ctx.addCustomMessageListener(NS, e => {
   if(d.type === "pause" && fase === "video"){ pauzeDoorOuder = true; speler.pauseVideo(); }
   if(d.type === "resume" && fase === "video"){ speler.playVideo(); }
   if(d.type === "stop") einde();
+  if(d.type === "volume"){ volume = Math.max(0, Math.min(100, +d.waarde || 0)); try{ speler.setVolume(volume); }catch(x){} }
+  if(d.type === "bijsnijden") document.body.classList.toggle("snij", !!d.aan);
   if(d.type === "status") stuurNu();
 });
 const opties = new cast.framework.CastReceiverOptions();
@@ -236,15 +241,23 @@ function voorbereid(i){
       if(!lijsten[sl.lijst].gemeld){ lijsten[sl.lijst].gemeld = true; waarschuw(sl.naam + ": playlist laadt niet (link fout, verwijderd of privé)"); }
       return prepRes[i] = null;
     }
+    const reden = {};
+    const minS = (sl.minMin || 0) * 60;
     for(let poging = 0; poging < 9; poging++){
       const v = ids[(sl.index + (offset[sl.lijst] || 0)) % ids.length];
       const m = await meet(v);
       if(gen !== prepGen || r !== run) return null;
-      if(m.ok && m.d <= sl.maxMin * 60){ new Image().src = beeldUrl(v); return prepRes[i] = { v, d:m.d }; }
-      waarschuw(sl.naam + ": aflevering overgeslagen, " + (m.ok ? "te lang (" + Math.round(m.d/60) + " min, maximaal " + sl.maxMin + ")" : foutTekst(m.code)));
+      if(m.ok && m.d <= sl.maxMin * 60 && m.d >= minS){ new Image().src = beeldUrl(v); return prepRes[i] = { v, d:m.d }; }
+      const soort = !m.ok ? "fout" : m.d > sl.maxMin * 60 ? "lang" : "kort";
+      reden[soort] = (reden[soort] || 0) + 1;
+      waarschuw(sl.naam + ": aflevering overgeslagen, " + (soort === "lang" ? "te lang (" + Math.round(m.d/60) + " min, maximaal " + sl.maxMin + ")"
+        : soort === "kort" ? "te kort (" + String(Math.round(m.d/6)/10).replace(".", ",") + " min, minimaal " + sl.minMin + ")" : foutTekst(m.code)));
       offset[sl.lijst] = (offset[sl.lijst] || 0) + 1;
     }
-    waarschuw(sl.naam + ": geen speelbare aflevering gevonden");
+    waarschuw(sl.naam + ": geen speelbare aflevering gevonden" +
+      (reden.lang >= 5 ? ". Bijna alles was te lang: zet het maximum hoger" :
+       reden.kort >= 5 ? ". Bijna alles was te kort: zet het minimum lager" :
+       reden.fout >= 5 ? ". Bijna alles was geblokkeerd of verdwenen: kies een andere playlist" : ""));
     return prepRes[i] = null;
   });
   return prep[i];
@@ -257,6 +270,8 @@ function begin(d){
   slots = d.slots || []; si = 0; gespeeld = 0; offset = {}; lijsten = {}; lijstIds = {}; prep = {};   /* eersteVan blijft bewaard: zo herkennen we ook een playlist van een vorige uitzending */
    prepRes = {}; prepGen++; meterWacht = null;
   grens = ((d.doelMin || 60) + (d.spelingMin || 5)) * 60;
+  if(d.vol !== undefined) volume = Math.max(0, Math.min(100, +d.vol));
+  document.body.classList.toggle("snij", !!d.bijsnijden);
   const k = Math.max(3, Math.min(20, d.kaartSec || 11)) * 1000;
   KAART_MS = { nieuw:k, zelfde:Math.min(5000, k), tussen:Math.min(5000, k) };
   try{ speler.stopVideo(); meter.stopVideo(); }catch(e){}
@@ -291,7 +306,7 @@ async function speelSlot(){
   if(r !== run || i !== si) return;
   toonVanaf = kaartStart + kaartMs;
   huidig = res; fase = "startend"; pauzeDoorOuder = false;
-  try{ speler.unMute(); speler.setVolume(100); }catch(e){}
+  try{ speler.unMute(); speler.setVolume(volume); }catch(e){}
   speler.loadVideoById(res.v);
   later(() => { if(fase === "startend" && si === i){ fase = "video"; toon(null); } }, 10000);
 }
