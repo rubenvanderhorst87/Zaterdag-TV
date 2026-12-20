@@ -206,8 +206,9 @@ function animeer(ms, stap, klaar){
   };
   zonAnim = requestAnimationFrame(tik);
 }
+let resterendSec = 0;
 function zonTekst(t){
-  const over = Math.max(0, Math.round(doelSec * (1 - t) / 60));
+  const over = Math.max(0, Math.round(resterendSec / 60));
   $("zonMin").textContent = toonMinuten && t < 1 ? "nog " + over + " min" : "";
 }
 function zonOp(){                                   /* welkomstscherm: de zon komt op */
@@ -452,6 +453,7 @@ async function speelSlot(){
   const res = await voorbereid(i);
   if(r !== run || i !== si) return;
   if(!res){ si++; return speelSlot(); }
+  zonNaar(voortgang(i));          /* nu de echte lengte bekend is: zon en minuten bijwerken */
   if(!sl.tussen && gespeeld > 0 && gespeeld + res.d > grens) return einde();   /* tussendoortjes tellen niet mee */
   /* De video al 2,5 seconden voor het einde van de aankondiging laten laden: dan valt de laadtijd binnen de aankondiging */
   await wacht(Math.max(0, kaartStart + kaartMs - 2500 - Date.now()));
@@ -497,9 +499,29 @@ function kaart(sl, res){
   klok.querySelector(".ring").style.animationDuration = ms + "ms";
   klok.classList.add("loopt");
   toon("kaart");
-  zonNaar(gespeeld / doelSec);
+  zonNaar(voortgang(si));
   nuTekst = sl.naam + (sl.teller ? " (" + sl.teller + ")" : ""); stuurNu();
 }
+/* Hoe ver is de uitzending? Gerekend van Start tot en met het laatste programma dat nog past.
+   - Wat al voorbij is, telt helemaal mee (ook als het is doorgespoeld).
+   - Wat nog komt, telt mee zolang het binnen de kijktijd past (zelfde regel als bij het stoppen).
+   - Tussendoortjes tellen niet mee. Zo staat de zon bij de laatste aflevering altijd bijna onder. */
+const geschat = j => prepRes[j] ? prepRes[j].d : (slots[j].duur || 5) * 60;
+function voortgang(i){
+  let voor = 0, nogTeGaan = 0, gebruikt = gespeeld;
+  slots.forEach((x, j) => {
+    if(x.tussen) return;
+    if(j < i){ voor += geschat(j); return; }
+    const d = geschat(j);
+    if(j > i && gebruikt > 0 && gebruikt + d > grens) return;   /* past niet meer: valt weg */
+    if(j > i && gebruikt === 0 && d > grens) return;
+    nogTeGaan += d; gebruikt += d;
+  });
+  resterendSec = nogTeGaan;
+  const totaal = voor + nogTeGaan;
+  return totaal ? voor / totaal : 0;
+}
+
 /* Is dit het laatste gewone programma? Ook als het volgende niet meer in de tijd zou passen. */
 function isLaatste(i){
   const sl = slots[i];

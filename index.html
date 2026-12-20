@@ -267,7 +267,7 @@ main,section{min-width:0}
 
   <dialog id="editor">
     <form method="dialog" id="edForm">
-      <h2 id="edTitel">Serie</h2>
+      <h2 id="edTitel" tabindex="-1" autofocus style="outline:none">Serie</h2>
       <label>Naam<input id="edNaam" autocomplete="off" placeholder="Nijntje"></label>
       <label>YouTube-playlistlink<input id="edLijst" autocomplete="off" placeholder="https://www.youtube.com/playlist?list=…"></label>
       <div id="edVoorbeeld"></div>
@@ -586,6 +586,8 @@ function openEditor(x){
   $("edWeg").hidden = nieuw; $("edFout").textContent = ""; $("edVV").innerHTML = "";
   tekenEditorKeuzes(); toonEdVoorbeeld();
   $("editor").showModal();
+  $("edTitel").focus();                 /* focus op de titel, niet op een invulveld: dan blijft het toetsenbord weg */
+  $("editor").scrollTop = 0;
 }
 function tekenEditorKeuzes(){
   $("edPrik").innerHTML = PRIKKEL.map((p,j) => `<button type="button" data-p="${j}" class="${ed.prikkel === j ? "aan" : ""}">${prikkelIcoon(j)}${p}</button>`).join("");
